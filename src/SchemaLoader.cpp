@@ -369,6 +369,29 @@ void SchemaLoader::fixupInputFieldList(InputFieldList& fields)
 						  << " column: " << entry.position->column;
 				}
 
+				// Object, interface, and union types are output types, so they cannot be used as
+				// arguments or input object fields. Suggest declaring an input type instead.
+				std::string_view typeKind;
+
+				switch (itr->second)
+				{
+					case SchemaType::Interface:
+						typeKind = "an interface"sv;
+						break;
+
+					case SchemaType::Union:
+						typeKind = "a union"sv;
+						break;
+
+					default:
+						typeKind = "an object"sv;
+						break;
+				}
+
+				error << " (" << entry.type << " is " << typeKind
+					  << " type, but arguments and input fields must be a scalar, enum, or input "
+						 "type; declare an input type to use here instead)";
+
 				throw std::runtime_error(error.str());
 			}
 		}
