@@ -98,6 +98,17 @@ target_include_directories(response_tests PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 gtest_add_tests(TARGET response_tests)
 
+if(GRAPHQL_BUILD_SCHEMAGEN OR GRAPHQL_BUILD_CLIENTGEN)
+  add_executable(schemaloader_tests SchemaLoaderTests.cpp)
+  target_link_libraries(schemaloader_tests PRIVATE
+    generator_util
+    GTest::GTest
+    GTest::Main)
+  target_include_directories(schemaloader_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+  gtest_add_tests(TARGET schemaloader_tests)
+endif()
+
 if(WIN32 AND BUILD_SHARED_LIBS)
   add_custom_command(OUTPUT copied_test_dlls
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -126,4 +137,8 @@ if(WIN32 AND BUILD_SHARED_LIBS)
   add_dependencies(pegtl_executable_tests copy_test_dlls)
   add_dependencies(pegtl_schema_tests copy_test_dlls)
   add_dependencies(response_tests copy_test_dlls)
+
+  if(GRAPHQL_BUILD_SCHEMAGEN OR GRAPHQL_BUILD_CLIENTGEN)
+    add_dependencies(schemaloader_tests copy_test_dlls)
+  endif()
 endif()
